@@ -1,29 +1,96 @@
 # Career Assistant
 
-A career-focused personal assistant. Modular monolith: FastAPI + PostgreSQL, with a Next.js UI.
+A personal assistant that keeps one software engineer focused on their career
+goals. It will collect information from daily work, compare it with those goals,
+and recommend what to do next, with a reason for each recommendation.
+
+It is not a general chatbot or a note-taking app. Something that doesn't serve a
+goal shouldn't take your attention.
+
+## How it works
+
+Green is built, yellow is part of the current milestone, and grey comes later.
+
+```mermaid
+flowchart TB
+    you(["You, logged in"])
+
+    subgraph foundation["Foundation: what you want and where you are"]
+        direction TB
+        profile["Career profile<br/>direction, weekly time"]
+        skills["Skills<br/>level and evidence"]
+        roadmap["Roadmap<br/>goals and activities"]
+        dashboard["Dashboard<br/>progress and skill gaps"]
+        profile --> dashboard
+        skills --> dashboard
+        roadmap --> dashboard
+    end
+
+    subgraph knowledge["Knowledge: what is happening"]
+        direction TB
+        sources["Notes, email, calendar"]
+        inbox["Knowledge inbox<br/>summary and source link"]
+        sources --> inbox
+    end
+
+    subgraph guidance["Guidance: what to do next"]
+        direction LR
+        assistant["AI assistant<br/>compares with your goals"]
+        recommendations["Recommendations<br/>each with a reason"]
+        decision["Your decision<br/>accept, complete,<br/>postpone, reject"]
+        assistant --> recommendations --> decision
+        decision -->|"learns from it"| assistant
+    end
+
+    you --> foundation
+    you --> knowledge
+    foundation <-->|"goals in, approved roadmap changes back"| guidance
+    knowledge --> guidance
+
+    classDef built fill:#d1fae5,stroke:#047857,color:#064e3b
+    classDef current fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef later fill:#f3f4f6,stroke:#6b7280,color:#374151
+    classDef group fill:none,stroke:#9ca3af
+    class you,profile built
+    class skills,roadmap,dashboard current
+    class sources,inbox,assistant,recommendations,decision later
+    class foundation,knowledge,guidance group
+```
+
+The assistant never sends an email, changes a calendar, or takes any other
+outside action without your approval.
+
+For the technical design, see [docs/architecture.md](docs/architecture.md).
+
+## Status
+
+| Milestone | Feature | What it does | Status |
+|---|---|---|---|
+| Foundation | Login | One account, created from the terminal | Built |
+| Foundation | Career profile | Direction, availability, and work experience | Built |
+| Foundation | Skills | Levels from 0 to 5, with evidence and history | Next |
+| Foundation | Roadmap | Goals, monthly milestones, and weekly activities | Planned |
+| Foundation | Dashboard | Goals, this week's plan, and skill gaps | Planned |
+| Later | Knowledge inbox | Collects, summarizes, and links to original sources | Planned |
+| Later | Daily briefing | Priorities and deadlines, with reasons | Planned |
+| Later | Learning tracker | Topics, DSA exercises, and practical work | Planned |
+| Later | AI assistant | Answers questions and writes reviews from your data | Planned |
+| Later | Feedback | Learns from what you accept, complete, postpone, or reject | Planned |
+
+Before connecting work email, check that your employer allows its content to be
+sent to an AI provider.
+
+## Technology
+
+- **Frontend:** Next.js, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query
+- **Backend:** Python, FastAPI, SQLAlchemy, Alembic
+- **Database:** PostgreSQL 18
 
 ## Set up
 
 ### 1. Database
 
-Create `docker-compose.yml` in this folder:
-
-```yaml
-services:
-  db:
-    image: postgres:18
-    environment:
-      POSTGRES_USER: career
-      POSTGRES_PASSWORD: career_dev # local development only
-      POSTGRES_DB: career
-    ports:
-      - "127.0.0.1:5434:5432" # this machine only; 5434 avoids other local Postgres servers
-    volumes:
-      - db-data:/var/lib/postgresql
-
-volumes:
-  db-data:
-```
+With Docker running, from this folder:
 
 ```bash
 docker compose up -d
@@ -32,6 +99,9 @@ docker compose up -d
 ```bash
 docker compose exec db createdb -U career career_test
 ```
+
+It listens on port 5434 of this machine only. The password in
+`docker-compose.yml` is for local development.
 
 ### 2. Backend
 
@@ -73,25 +143,7 @@ also signs out every browser.
 From `frontend/`:
 
 ```bash
-npm init -y && npm pkg delete type main
-```
-
-(`npm init` may set `"type": "commonjs"`, but this code uses ES modules.)
-
-```bash
-npm install next@latest react@latest react-dom@latest @tanstack/react-query
-```
-
-```bash
-npm install --save-dev typescript@5 @types/node@24 @types/react @types/react-dom tailwindcss @tailwindcss/postcss eslint@9 eslint-config-next openapi-typescript
-```
-
-```bash
-npm pkg set scripts.dev="next dev" scripts.build="next build" scripts.start="next start" scripts.lint="eslint ." scripts.typecheck="next typegen && tsc --noEmit" scripts.gen:api="openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts"
-```
-
-```bash
-npm run gen:api
+npm install
 ```
 
 ```bash
