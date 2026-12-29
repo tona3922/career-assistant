@@ -31,12 +31,21 @@ function isErrorBody(body: unknown): body is ErrorBody {
   );
 }
 
+type ApiOptions = { method?: "GET" | "POST"; json?: unknown; signal?: AbortSignal };
+
 /** Call the backend through the Next.js proxy. Throws ApiError on failure. */
 export async function apiFetch<T>(
   path: `/api/${string}`,
-  init?: RequestInit,
+  { method, json, signal }: ApiOptions = {},
 ): Promise<T> {
-  const response = await fetch(path, init);
+  const response = await fetch(path, {
+    method,
+    signal,
+    ...(json !== undefined && {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(json),
+    }),
+  });
 
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
@@ -52,5 +61,6 @@ export async function apiFetch<T>(
     );
   }
 
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }

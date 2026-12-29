@@ -9,6 +9,7 @@ from app.core.db import build_engine
 from app.core.errors import register_error_handlers
 from app.core.health import router as health_router
 from app.core.logging import RequestLoggingMiddleware, configure_logging
+from app.modules.identity.router import router as identity_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -29,8 +30,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/api/openapi.json",
     )
+    app.state.settings = settings
     app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
     app.add_middleware(RequestLoggingMiddleware)
     register_error_handlers(app)
     app.include_router(health_router, prefix="/api")
+    app.include_router(identity_router, prefix="/api")
     return app

@@ -59,6 +59,15 @@ uv run uvicorn app.main:create_app --factory --reload --no-access-log
 
 API docs: http://localhost:8000/api/docs
 
+Create your account. It asks for a password of at least 12 characters:
+
+```bash
+uv run python -m app.modules.identity.cli create-user you@example.com
+```
+
+Use `set-password` instead of `create-user` to change the password later. That
+also signs out every browser.
+
 ### 3. Frontend
 
 From `frontend/`:
@@ -89,8 +98,8 @@ npm run gen:api
 npm run dev
 ```
 
-Open http://localhost:3000. With the backend and database running, it says
-"Backend and database are connected."
+Open http://localhost:3000 and log in. With the backend and database running, the
+home page says "Backend and database are connected."
 
 The proxy targets http://127.0.0.1:8000. Set `BACKEND_URL` to change it; for
 production builds it is read when you run `npm run build`.
@@ -129,4 +138,6 @@ Without `TEST_DATABASE_URL`, database tests are skipped.
 
 - A module may call another module's `service.py`, but never query its tables.
 - Services raise `AppError` subclasses; only `core/errors.py` turns them into HTTP responses.
+- An endpoint that needs a signed-in user declares a `CurrentUser` parameter.
+- Before hosting this anywhere, add login rate limiting and set `ENVIRONMENT=production`.
 - Services commit. Work that isn't committed is rolled back when the request ends.

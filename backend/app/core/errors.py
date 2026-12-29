@@ -21,6 +21,11 @@ class AppError(Exception):
         self.message = message
 
 
+class NotAuthenticatedError(AppError):
+    status_code = 401
+    code = "not_authenticated"
+
+
 class NotFoundError(AppError):
     status_code = 404
     code = "not_found"
