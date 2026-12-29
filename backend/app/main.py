@@ -11,6 +11,7 @@ from app.core.health import router as health_router
 from app.core.logging import RequestLoggingMiddleware, configure_logging
 from app.modules.career_profile.router import router as career_profile_router
 from app.modules.identity.router import router as identity_router
+from app.modules.skills.router import router as skills_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -38,4 +39,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router, prefix="/api")
     app.include_router(identity_router, prefix="/api")
     app.include_router(career_profile_router, prefix="/api")
+    app.include_router(skills_router, prefix="/api")
     return app

@@ -6,17 +6,12 @@ from zoneinfo import available_timezones
 from pydantic import (
     AfterValidator,
     BaseModel,
-    BeforeValidator,
     ConfigDict,
     Field,
-    StringConstraints,
     model_validator,
 )
 
-
-def _blank_to_none(value: object) -> object:
-    # Forms send "" for an empty field; store "no value" one way only.
-    return None if isinstance(value, str) and not value.strip() else value
+from app.core.schemas import OptionalLongText, OptionalShortText, ShortText
 
 
 def _check_timezone(value: str) -> str:
@@ -25,14 +20,6 @@ def _check_timezone(value: str) -> str:
     return value
 
 
-ShortText = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
-]
-OptionalShortText = Annotated[ShortText | None, BeforeValidator(_blank_to_none)]
-OptionalLongText = Annotated[
-    Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)] | None,
-    BeforeValidator(_blank_to_none),
-]
 Timezone = Annotated[str, AfterValidator(_check_timezone)]
 
 

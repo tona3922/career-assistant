@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/", label: "Home" },
   { href: "/profile", label: "Profile" },
+  { href: "/skills", label: "Skills" },
 ];
 
 export function AppHeader({ user }: { user: User }) {
@@ -22,7 +23,8 @@ export function AppHeader({ user }: { user: User }) {
         <span className="font-semibold">Career Assistant</span>
         <nav aria-label="Main" className="flex gap-1">
           {links.map(({ href, label }) => {
-            const active = pathname === href;
+            const active =
+              pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link
                 key={href}

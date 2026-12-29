@@ -75,9 +75,10 @@ export function formErrors(error: ApiError | null) {
   let form: string | undefined;
 
   for (const { field, message } of error?.details ?? []) {
-    // field looks like ["body", "title"], or ["body"] for a whole-form rule.
+    // field looks like ["body", "title"] or ["body", "assessment", "level"],
+    // or just ["body"] for a whole-form rule. Forms use the last part.
     const text = message.replace(/^Value error, /, "");
-    if (field.length > 1) fields[String(field[1])] = text;
+    if (field.length > 1) fields[String(field.at(-1))] = text;
     else form = text;
   }
   if (error && !form && Object.keys(fields).length === 0) form = error.message;

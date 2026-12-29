@@ -51,8 +51,8 @@ flowchart TB
     classDef current fill:#fef3c7,stroke:#b45309,color:#78350f
     classDef later fill:#f3f4f6,stroke:#6b7280,color:#374151
     classDef group fill:none,stroke:#9ca3af
-    class you,profile built
-    class skills,roadmap,dashboard current
+    class you,profile,skills built
+    class roadmap,dashboard current
     class sources,inbox,assistant,recommendations,decision later
     class foundation,knowledge,guidance group
 ```
@@ -68,8 +68,8 @@ For the technical design, see [docs/architecture.md](docs/architecture.md).
 |---|---|---|---|
 | Foundation | Login | One account, created from the terminal | Built |
 | Foundation | Career profile | Direction, availability, and work experience | Built |
-| Foundation | Skills | Levels from 0 to 5, with evidence and history | Next |
-| Foundation | Roadmap | Goals, monthly milestones, and weekly activities | Planned |
+| Foundation | Skills | Levels from 0 to 5, with evidence and history | Built |
+| Foundation | Roadmap | Goals, monthly milestones, and weekly activities | Next |
 | Foundation | Dashboard | Goals, this week's plan, and skill gaps | Planned |
 | Later | Knowledge inbox | Collects, summarizes, and links to original sources | Planned |
 | Later | Daily briefing | Priorities and deadlines, with reasons | Planned |

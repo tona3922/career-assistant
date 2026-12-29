@@ -18,7 +18,8 @@ flowchart LR
         core["core<br/>config, errors, logging, health"]
         identity["identity<br/>accounts, sessions"]
         career["career_profile<br/>profile, work experience"]
-        planned["skills, roadmap, dashboard<br/>(planned)"]
+        skills["skills<br/>skills, assessments"]
+        planned["roadmap, dashboard<br/>(planned)"]
     end
 
     db[("PostgreSQL 18")]
@@ -27,6 +28,7 @@ flowchart LR
     browser -->|"JSON and session cookie"| proxy
     proxy --> api
     career -->|"CurrentUser"| identity
+    skills -->|"CurrentUser"| identity
     planned -.->|"CurrentUser"| identity
     api --> db
 
@@ -108,6 +110,8 @@ erDiagram
     users ||--o{ sessions : "signs in with"
     users ||--o| career_profiles : has
     users ||--o{ work_experiences : has
+    users ||--o{ skills : tracks
+    skills ||--o{ skill_assessments : "is assessed by"
 
     users {
         uuid id PK
@@ -138,16 +142,35 @@ erDiagram
         date ended_on "empty means current"
         text description "optional"
     }
+    skills {
+        uuid id PK
+        uuid user_id FK
+        text name "unique per user, ignoring case"
+        text kind "technical or soft"
+        text category "optional"
+        timestamptz archived_at "empty means active"
+    }
+    skill_assessments {
+        uuid id PK
+        uuid skill_id FK
+        smallint level "0 to 5"
+        smallint confidence "1 to 5"
+        text evidence "optional"
+        timestamptz assessed_at
+    }
 ```
 
-All tables also have `created_at`, and all except `sessions` have `updated_at`.
+All tables except `skill_assessments` also have `created_at`, and all except
+`sessions` and `skill_assessments` have `updated_at`.
+
+- **A skill's level is its latest assessment.** Assessments are added, never
+  edited, so the history is kept.
+- **Archiving hides a skill and keeps its history.** Deleting removes both.
 
 ### Planned for Foundation
 
 ```mermaid
 erDiagram
-    users ||--o{ skills : tracks
-    skills ||--o{ skill_assessments : "is assessed by"
     users ||--o{ goals : sets
     goals ||--o{ goal_skills : needs
     skills ||--o{ goal_skills : "is needed by"
@@ -156,7 +179,6 @@ erDiagram
     skills |o--o{ activities : "is practised in"
 ```
 
-- **A skill's level is its latest assessment**, so the history is never lost.
 - **A skill gap** is the target level in `goal_skills` minus the current level.
 - **Progress is calculated, not stored**, so it can't become out of date.
 
