@@ -5,6 +5,7 @@ from app.core.config import load_settings
 from app.core.db import Base, build_engine
 
 # Import each module's models so autogenerate can see its tables.
+from app.modules.career_profile import models as career_profile_models  # noqa: F401
 from app.modules.identity import models as identity_models  # noqa: F401
 
 

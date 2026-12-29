@@ -31,7 +31,11 @@ function isErrorBody(body: unknown): body is ErrorBody {
   );
 }
 
-type ApiOptions = { method?: "GET" | "POST"; json?: unknown; signal?: AbortSignal };
+type ApiOptions = {
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  json?: unknown;
+  signal?: AbortSignal;
+};
 
 /** Call the backend through the Next.js proxy. Throws ApiError on failure. */
 export async function apiFetch<T>(
@@ -63,4 +67,20 @@ export async function apiFetch<T>(
 
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
+}
+
+/** Split an error into messages per form field and one for the whole form. */
+export function formErrors(error: ApiError | null) {
+  const fields: Record<string, string> = {};
+  let form: string | undefined;
+
+  for (const { field, message } of error?.details ?? []) {
+    // field looks like ["body", "title"], or ["body"] for a whole-form rule.
+    const text = message.replace(/^Value error, /, "");
+    if (field.length > 1) fields[String(field[1])] = text;
+    else form = text;
+  }
+  if (error && !form && Object.keys(fields).length === 0) form = error.message;
+
+  return { fields, form };
 }

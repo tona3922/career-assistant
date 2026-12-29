@@ -10,17 +10,9 @@ from app.core.errors import ConflictError
 from app.main import create_app
 from app.modules.identity import service
 from app.modules.identity.models import User, UserSession
-from tests.conftest import make_settings
+from tests.conftest import EMAIL, PASSWORD, make_settings
 
 pytestmark = pytest.mark.integration
-
-EMAIL = "dev@example.com"
-PASSWORD = "correct horse battery"
-
-
-@pytest.fixture
-def user(session: Session) -> User:
-    return service.create_user(session, EMAIL, PASSWORD)
 
 
 def log_in(client: TestClient, email: str = EMAIL, password: str = PASSWORD) -> int:

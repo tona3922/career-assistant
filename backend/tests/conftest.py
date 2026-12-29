@@ -14,6 +14,11 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.db import build_engine, get_session
 from app.main import create_app
+from app.modules.identity import service as identity_service
+from app.modules.identity.models import User
+
+EMAIL = "dev@example.com"
+PASSWORD = "correct horse battery"
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -82,3 +87,15 @@ def client(test_engine: Engine, session: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_session] = lambda: session
     with TestClient(app) as client:
         yield client
+
+
+@pytest.fixture
+def user(session: Session) -> User:
+    return identity_service.create_user(session, EMAIL, PASSWORD)
+
+
+@pytest.fixture
+def signed_in(client: TestClient, session: Session, user: User) -> TestClient:
+    _, token = identity_service.log_in(session, EMAIL, PASSWORD)
+    client.cookies.set("session", token)
+    return client

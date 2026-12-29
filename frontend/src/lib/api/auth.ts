@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { ApiError, apiFetch } from "./client";
 import type { components } from "./schema";
@@ -7,6 +12,14 @@ export type User = components["schemas"]["UserRead"];
 export type Credentials = { email: string; password: string };
 
 const currentUserKey = ["auth", "me"];
+
+/** Switch user, dropping data cached for the previous one. */
+export function setCurrentUser(queryClient: QueryClient, user: User | null) {
+  queryClient.setQueryData(currentUserKey, user);
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== currentUserKey[0],
+  });
+}
 
 /** The signed-in user, or null when signed out. */
 export function useCurrentUser() {
@@ -29,7 +42,7 @@ export function useLogin() {
   return useMutation<User, ApiError, Credentials>({
     mutationFn: (credentials) =>
       apiFetch<User>("/api/auth/login", { method: "POST", json: credentials }),
-    onSuccess: (user) => queryClient.setQueryData(currentUserKey, user),
+    onSuccess: (user) => setCurrentUser(queryClient, user),
   });
 }
 
@@ -37,12 +50,6 @@ export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation<void, ApiError>({
     mutationFn: () => apiFetch<void>("/api/auth/logout", { method: "POST" }),
-    onSuccess: () => {
-      queryClient.setQueryData(currentUserKey, null);
-      // Drop everything else, so the next person to log in can't see it.
-      queryClient.removeQueries({
-        predicate: (query) => query.queryKey[0] !== currentUserKey[0],
-      });
-    },
+    onSuccess: () => setCurrentUser(queryClient, null),
   });
 }
