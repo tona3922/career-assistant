@@ -1,8 +1,8 @@
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import func, select, true
+from sqlalchemy import ColumnElement, func, select, text, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased
 
@@ -14,7 +14,24 @@ from app.modules.skills.schemas import AssessmentWrite, SkillCreate, SkillWrite
 def list_skills(
     session: Session, user_id: UUID, *, archived: bool = False
 ) -> list[tuple[Skill, SkillAssessment | None]]:
-    """Each skill with its latest assessment, by name."""
+    """Active or archived skills, each with its latest assessment, by name."""
+    return _with_latest(
+        session,
+        user_id,
+        Skill.archived_at.is_not(None) if archived else Skill.archived_at.is_(None),
+    )
+
+
+def find_skills(
+    session: Session, user_id: UUID, skill_ids: Collection[UUID]
+) -> list[tuple[Skill, SkillAssessment | None]]:
+    """The given skills, archived or not, like list_skills."""
+    return _with_latest(session, user_id, Skill.id.in_(skill_ids))
+
+
+def _with_latest(
+    session: Session, user_id: UUID, condition: ColumnElement[bool]
+) -> list[tuple[Skill, SkillAssessment | None]]:
     # LATERAL runs the subquery once per skill, so "latest" is LIMIT 1.
     latest = (
         select(SkillAssessment)
@@ -27,10 +44,7 @@ def list_skills(
     rows = session.execute(
         select(Skill, current)
         .outerjoin(current, true())
-        .where(
-            Skill.user_id == user_id,
-            Skill.archived_at.is_not(None) if archived else Skill.archived_at.is_(None),
-        )
+        .where(Skill.user_id == user_id, condition)
         .order_by(func.lower(Skill.name))
     )
     return [(skill, assessment) for skill, assessment in rows]
@@ -107,6 +121,16 @@ def set_archived(
 def delete_skill(session: Session, user_id: UUID, skill_id: UUID) -> None:
     """Delete a skill and its history. Archive instead to keep them."""
     session.delete(get_skill(session, user_id, skill_id))
+    try:
+        session.flush()
+        # Run the deferred check for goals that need this skill now, not at commit.
+        session.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
+    except IntegrityError as exc:
+        session.rollback()
+        raise ConflictError(
+            "A goal needs this skill. Remove it from the goal first, "
+            "or archive the skill instead."
+        ) from exc
     session.commit()
 
 

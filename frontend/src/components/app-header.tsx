@@ -11,6 +11,7 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/profile", label: "Profile" },
   { href: "/skills", label: "Skills" },
+  { href: "/roadmap", label: "Roadmap" },
 ];
 
 export function AppHeader({ user }: { user: User }) {

@@ -19,7 +19,8 @@ flowchart LR
         identity["identity<br/>accounts, sessions"]
         career["career_profile<br/>profile, work experience"]
         skills["skills<br/>skills, assessments"]
-        planned["roadmap, dashboard<br/>(planned)"]
+        roadmap["roadmap<br/>goals, milestones, activities"]
+        planned["dashboard<br/>(planned)"]
     end
 
     db[("PostgreSQL 18")]
@@ -29,6 +30,8 @@ flowchart LR
     proxy --> api
     career -->|"CurrentUser"| identity
     skills -->|"CurrentUser"| identity
+    roadmap -->|"CurrentUser"| identity
+    roadmap -->|"skills and levels"| skills
     planned -.->|"CurrentUser"| identity
     api --> db
 
@@ -112,6 +115,12 @@ erDiagram
     users ||--o{ work_experiences : has
     users ||--o{ skills : tracks
     skills ||--o{ skill_assessments : "is assessed by"
+    users ||--o{ goals : sets
+    goals ||--o{ goal_skills : needs
+    skills ||--o{ goal_skills : "is needed by"
+    goals ||--o{ milestones : "is split into"
+    milestones ||--o{ activities : contains
+    skills |o--o{ activities : "is practised in"
 
     users {
         uuid id PK
@@ -158,29 +167,49 @@ erDiagram
         text evidence "optional"
         timestamptz assessed_at
     }
+    goals {
+        uuid id PK
+        uuid user_id FK
+        text title
+        text description "optional"
+        date target_date "optional"
+        text status "active, paused, or completed"
+    }
+    goal_skills {
+        uuid goal_id PK, FK
+        uuid skill_id PK, FK
+        smallint target_level "1 to 5"
+    }
+    milestones {
+        uuid id PK
+        uuid goal_id FK
+        text title
+        date due_on
+    }
+    activities {
+        uuid id PK
+        uuid milestone_id FK
+        uuid skill_id FK "optional"
+        text title
+        date week_of "a Monday, optional"
+        integer estimated_minutes "optional"
+        text status "todo, done, or skipped"
+        timestamptz completed_at "set only when done"
+    }
 ```
 
-All tables except `skill_assessments` also have `created_at`, and all except
-`sessions` and `skill_assessments` have `updated_at`.
+All tables except `skill_assessments` and `goal_skills` also have `created_at`,
+and all except those two and `sessions` have `updated_at`.
 
 - **A skill's level is its latest assessment.** Assessments are added, never
   edited, so the history is kept.
-- **Archiving hides a skill and keeps its history.** Deleting removes both.
-
-### Planned for Foundation
-
-```mermaid
-erDiagram
-    users ||--o{ goals : sets
-    goals ||--o{ goal_skills : needs
-    skills ||--o{ goal_skills : "is needed by"
-    goals ||--o{ milestones : "is split into"
-    milestones ||--o{ activities : contains
-    skills |o--o{ activities : "is practised in"
-```
-
-- **A skill gap** is the target level in `goal_skills` minus the current level.
-- **Progress is calculated, not stored**, so it can't become out of date.
+- **Archiving hides a skill and keeps its history.** Deleting removes both, but is
+  refused while a goal needs the skill.
+- **A skill gap** is the target level in `goal_skills` minus the current level,
+  and never below 0. It is unknown until the skill is assessed.
+- **Progress is calculated, not stored**, so it can't become out of date. It
+  counts a goal's or milestone's activities, except skipped ones.
+- **You decide when a goal is completed.** Finishing its activities doesn't.
 
 Later milestones keep raw data, processed knowledge, and AI recommendations in
 separate tables.
@@ -202,7 +231,7 @@ separate tables.
 
 | Technology | Add it when |
 |---|---|
-| Scheduled jobs | Something must run without you, such as the daily briefing |
+| Scheduled jobs | Something must run without you, such as the daily career feed |
 | pgvector | Keyword search no longer finds the right knowledge |
 | S3 | The app stores files |
 | RabbitMQ | A job table in PostgreSQL can't keep up |

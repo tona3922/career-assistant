@@ -1,11 +1,12 @@
 # Career Assistant
 
-A personal assistant that keeps one software engineer focused on their career
-goals. It will collect information from daily work, compare it with those goals,
-and recommend what to do next, with a reason for each recommendation.
+A personal assistant for one software engineer, covering both their current job
+and their career growth. It will show which work tasks matter most, check on
+progress at the end of each day, and recommend what to do next for their career
+goals, with a reason for each recommendation.
 
-It is not a general chatbot or a note-taking app. Something that doesn't serve a
-goal shouldn't take your attention.
+It is not a general chatbot or a note-taking app. Something that doesn't serve
+your job or a career goal shouldn't take your attention.
 
 ## How it works
 
@@ -26,16 +27,23 @@ flowchart TB
         roadmap --> dashboard
     end
 
+    subgraph work["Daily work: your current job"]
+        direction TB
+        jira["Jira tasks<br/>highest priority first"]
+        checkin["End-of-day check-in<br/>checklist and summary"]
+        jira --> checkin
+    end
+
     subgraph knowledge["Knowledge: what is happening"]
         direction TB
-        sources["Notes, email, calendar"]
+        sources["Career news, notes,<br/>email, calendar"]
         inbox["Knowledge inbox<br/>summary and source link"]
         sources --> inbox
     end
 
     subgraph guidance["Guidance: what to do next"]
         direction LR
-        assistant["AI assistant<br/>compares with your goals"]
+        assistant["AI assistant<br/>chat, based on your goals"]
         recommendations["Recommendations<br/>each with a reason"]
         decision["Your decision<br/>accept, complete,<br/>postpone, reject"]
         assistant --> recommendations --> decision
@@ -43,18 +51,21 @@ flowchart TB
     end
 
     you --> foundation
+    you --> work
     you --> knowledge
     foundation <-->|"goals in, approved roadmap changes back"| guidance
+    foundation -->|"planned activities"| work
+    work --> guidance
     knowledge --> guidance
 
     classDef built fill:#d1fae5,stroke:#047857,color:#064e3b
     classDef current fill:#fef3c7,stroke:#b45309,color:#78350f
     classDef later fill:#f3f4f6,stroke:#6b7280,color:#374151
     classDef group fill:none,stroke:#9ca3af
-    class you,profile,skills built
-    class roadmap,dashboard current
-    class sources,inbox,assistant,recommendations,decision later
-    class foundation,knowledge,guidance group
+    class you,profile,skills,roadmap built
+    class dashboard current
+    class jira,checkin,sources,inbox,assistant,recommendations,decision later
+    class foundation,work,knowledge,guidance group
 ```
 
 The assistant never sends an email, changes a calendar, or takes any other
@@ -69,16 +80,19 @@ For the technical design, see [docs/architecture.md](docs/architecture.md).
 | Foundation | Login | One account, created from the terminal | Built |
 | Foundation | Career profile | Direction, availability, and work experience | Built |
 | Foundation | Skills | Levels from 0 to 5, with evidence and history | Built |
-| Foundation | Roadmap | Goals, monthly milestones, and weekly activities | Next |
-| Foundation | Dashboard | Goals, this week's plan, and skill gaps | Planned |
+| Foundation | Roadmap | Goals with skill targets, milestones, and weekly activities | Built |
+| Foundation | Dashboard | Goals, this week's plan, and skill gaps | Next |
+| Later | Jira tasks | Your open Jira tasks, highest priority first | Planned |
+| Later | End-of-day check-in | Asks about each of today's tasks, then saves a summary | Planned |
+| Later | Daily career feed | Fetches news and learning relevant to your goals each day | Planned |
 | Later | Knowledge inbox | Collects, summarizes, and links to original sources | Planned |
 | Later | Daily briefing | Priorities and deadlines, with reasons | Planned |
 | Later | Learning tracker | Topics, DSA exercises, and practical work | Planned |
-| Later | AI assistant | Answers questions and writes reviews from your data | Planned |
+| Later | AI assistant | Chat that answers questions and writes reviews from your data | Planned |
 | Later | Feedback | Learns from what you accept, complete, postpone, or reject | Planned |
 
-Before connecting work email, check that your employer allows its content to be
-sent to an AI provider.
+Before connecting Jira or work email, check that your employer allows this app to
+read it, and whether its content may be sent to an AI provider.
 
 ## Technology
 
