@@ -11,6 +11,7 @@ from app.core.health import router as health_router
 from app.core.logging import RequestLoggingMiddleware, configure_logging
 from app.modules.career_profile.router import router as career_profile_router
 from app.modules.identity.router import router as identity_router
+from app.modules.jira.router import router as jira_router
 from app.modules.roadmap.router import router as roadmap_router
 from app.modules.skills.router import router as skills_router
 
@@ -42,4 +43,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(career_profile_router, prefix="/api")
     app.include_router(skills_router, prefix="/api")
     app.include_router(roadmap_router, prefix="/api")
+    app.include_router(jira_router, prefix="/api")
     return app

@@ -379,6 +379,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jira/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tasks */
+        get: operations["list_tasks_api_jira_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -581,6 +598,37 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** JiraTask */
+        JiraTask: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Project */
+            project: string;
+            /** Type */
+            type: string;
+            /** Priority */
+            priority: string | null;
+            /** Status */
+            status: string;
+            /**
+             * Status Category
+             * @enum {string}
+             */
+            status_category: "todo" | "in_progress";
+            /** Due On */
+            due_on: string | null;
+        };
+        /** JiraTaskList */
+        JiraTaskList: {
+            /** Tasks */
+            tasks: components["schemas"]["JiraTask"][];
+            /** Has More */
+            has_more: boolean;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -1804,6 +1852,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tasks_api_jira_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JiraTaskList"];
                 };
             };
         };

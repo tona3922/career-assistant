@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/", label: "Home" },
+  { href: "/tasks", label: "Tasks" },
   { href: "/profile", label: "Profile" },
   { href: "/skills", label: "Skills" },
   { href: "/roadmap", label: "Roadmap" },
@@ -41,7 +42,8 @@ export function AppHeader({ user }: { user: User }) {
             );
           })}
         </nav>
-        <div className="ml-auto flex min-w-0 items-center gap-3">
+        {/* The email shortens to fit; on phones the group moves to a new line. */}
+        <div className="flex min-w-0 flex-1 basis-32 items-center justify-end gap-3">
           <span className="hidden truncate text-sm text-muted-foreground sm:block">
             {user.email}
           </span>

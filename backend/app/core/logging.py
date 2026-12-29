@@ -48,6 +48,8 @@ def configure_logging(settings: Settings) -> None:
     for name in ("uvicorn", "uvicorn.error"):
         logging.getLogger(name).handlers.clear()
         logging.getLogger(name).propagate = True
+    # It logs every full URL, which for Jira includes the company's site ID.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 class RequestLoggingMiddleware:

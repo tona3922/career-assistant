@@ -1503,6 +1503,32 @@
           }
         }
       }
+    },
+    "/api/jira/tasks": {
+      "get": {
+        "tags": [
+          "jira"
+        ],
+        "summary": "List Tasks",
+        "operationId": "list_tasks_api_jira_tasks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JiraTaskList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2112,6 +2138,99 @@
         },
         "type": "object",
         "title": "HealthStatus"
+      },
+      "JiraTask": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "project": {
+            "type": "string",
+            "title": "Project"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_category": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in_progress"
+            ],
+            "title": "Status Category"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "url",
+          "project",
+          "type",
+          "priority",
+          "status",
+          "status_category",
+          "due_on"
+        ],
+        "title": "JiraTask"
+      },
+      "JiraTaskList": {
+        "properties": {
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/JiraTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tasks",
+          "has_more"
+        ],
+        "title": "JiraTaskList"
       },
       "LoginRequest": {
         "properties": {

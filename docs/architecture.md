@@ -20,10 +20,12 @@ flowchart LR
         career["career_profile<br/>profile, work experience"]
         skills["skills<br/>skills, assessments"]
         roadmap["roadmap<br/>goals, milestones, activities"]
+        jira["jira<br/>open tasks, nothing stored"]
         planned["dashboard<br/>(planned)"]
     end
 
     db[("PostgreSQL 18")]
+    jiracloud["Jira Cloud"]
 
     browser --> pages
     browser -->|"JSON and session cookie"| proxy
@@ -32,6 +34,8 @@ flowchart LR
     skills -->|"CurrentUser"| identity
     roadmap -->|"CurrentUser"| identity
     roadmap -->|"skills and levels"| skills
+    jira -->|"CurrentUser"| identity
+    jira -->|"read-only, API token"| jiracloud
     planned -.->|"CurrentUser"| identity
     api --> db
 
@@ -50,6 +54,9 @@ Each module in `backend/app/modules/` has the same layout:
 | `schemas.py` | Validates input and shapes output |
 | `service.py` | Business rules, ownership checks, transactions |
 | `models.py` | Database tables |
+
+`jira` has no tables. Instead of `models.py` it has `client.py`, the only code that
+talks to Jira.
 
 ## A request, end to end
 
@@ -225,6 +232,8 @@ separate tables.
 | Synchronous SQLAlchemy | Easier to write and debug | Fewer simultaneous requests |
 | No repository layer | It would only wrap SQLAlchemy | Service tests need a real database |
 | Frontend types generated from the API | Mismatches fail the type check | One extra step after API changes |
+| Jira tasks fetched live, not stored | Always current, and no copy of company data | No list while Jira is down |
+| Jira login in backend settings | The token never reaches the browser or database | One Jira user per installation |
 | Validation in the API and the database | Clear errors, plus a safety net | Limits are written twice |
 
 ### Not used yet, on purpose

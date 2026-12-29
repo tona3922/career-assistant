@@ -34,7 +34,15 @@ def pytest_configure(config: pytest.Config) -> None:
 
 def make_settings(database_url: str) -> Settings:
     return Settings.model_validate(
-        {"environment": "test", "database_url": database_url}
+        {
+            "environment": "test",
+            "database_url": database_url,
+            # Settings also reads the real .env. Tests must never reach real Jira.
+            "jira_site_url": None,
+            "jira_cloud_id": None,
+            "jira_email": None,
+            "jira_api_token": None,
+        }
     )
 
 

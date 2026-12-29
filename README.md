@@ -10,7 +10,7 @@ your job or a career goal shouldn't take your attention.
 
 ## How it works
 
-Green is built, yellow is part of the current milestone, and grey comes later.
+Green is built, yellow is next, and grey comes later.
 
 ```mermaid
 flowchart TB
@@ -62,9 +62,9 @@ flowchart TB
     classDef current fill:#fef3c7,stroke:#b45309,color:#78350f
     classDef later fill:#f3f4f6,stroke:#6b7280,color:#374151
     classDef group fill:none,stroke:#9ca3af
-    class you,profile,skills,roadmap built
-    class dashboard current
-    class jira,checkin,sources,inbox,assistant,recommendations,decision later
+    class you,profile,skills,roadmap,jira built
+    class dashboard,checkin current
+    class sources,inbox,assistant,recommendations,decision later
     class foundation,work,knowledge,guidance group
 ```
 
@@ -81,9 +81,9 @@ For the technical design, see [docs/architecture.md](docs/architecture.md).
 | Foundation | Career profile | Direction, availability, and work experience | Built |
 | Foundation | Skills | Levels from 0 to 5, with evidence and history | Built |
 | Foundation | Roadmap | Goals with skill targets, milestones, and weekly activities | Built |
-| Foundation | Dashboard | Goals, this week's plan, and skill gaps | Next |
-| Later | Jira tasks | Your open Jira tasks, highest priority first | Planned |
-| Later | End-of-day check-in | Asks about each of today's tasks, then saves a summary | Planned |
+| Foundation | Dashboard | Goals, this week's plan, and skill gaps | Planned |
+| Daily work | Jira tasks | Your open Jira Cloud tasks, highest priority first, read-only | Built |
+| Daily work | End-of-day check-in | Asks about each of today's tasks, then saves a summary | Next |
 | Later | Daily career feed | Fetches news and learning relevant to your goals each day | Planned |
 | Later | Knowledge inbox | Collects, summarizes, and links to original sources | Planned |
 | Later | Daily briefing | Priorities and deadlines, with reasons | Planned |
@@ -169,6 +169,26 @@ home page says "Backend and database are connected."
 
 The proxy targets http://127.0.0.1:8000. Set `BACKEND_URL` to change it; for
 production builds it is read when you run `npm run build`.
+
+### 4. Jira (optional)
+
+Check first that your employer allows this app to read your tasks. It works with
+Jira Cloud only, never changes anything in Jira, and doesn't store your tasks.
+
+1. In your Atlassian account settings, create an API token with the scopes
+   `read:jira-work` and `read:jira-user` only. It expires after a year at most.
+2. Add these to `backend/.env`, then restart the backend:
+
+```
+JIRA_SITE_URL=https://your-site.atlassian.net
+JIRA_CLOUD_ID=11111111-2222-3333-4444-555555555555
+JIRA_EMAIL=you@example.com
+JIRA_API_TOKEN=your-token
+```
+
+To find the cloud ID, open `https://your-site.atlassian.net/_edge/tenant_info`.
+
+Every account in this app sees the tasks of this one Jira user.
 
 ### After changing the API
 

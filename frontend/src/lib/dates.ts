@@ -16,3 +16,11 @@ export function mondayOf(date: string) {
   day.setUTCDate(day.getUTCDate() - daysSinceMonday);
   return day.toISOString().slice(0, 10);
 }
+
+/** Today in the browser's time zone, as "YYYY-MM-DD". */
+export function today() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
